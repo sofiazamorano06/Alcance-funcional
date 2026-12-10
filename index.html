@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BioKinetic Lab | Functional Reach Analysis</title>
+<style>
+:root{
+ --bg:#f3f6f6;--surface:#fff;--ink:#243238;--muted:#718087;
+ --line:#e1e8e8;--accent:#207f86;--accent-dark:#17666d;
+ --accent-soft:#e2f1f0;--header:#174f54;--warn:#fff5e3;
+ --shadow:0 8px 28px rgba(25,65,68,.06);--radius:15px
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+header{background:var(--header);color:white;padding:20px clamp(16px,4vw,50px);display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:40px;height:40px;border:1px solid #80b8b7;border-radius:11px;display:grid;place-items:center;font-weight:800;color:#bce4df;font-size:19px}
+.brand small{display:block;color:#c1d9d8;font-size:10px;letter-spacing:.15em}
+.brand strong{font-size:17px;letter-spacing:.025em}
+.header-note{font-size:11px;color:#d1e2e1;text-align:right}
+main{max-width:1250px;margin:auto;padding:30px clamp(12px,3vw,35px) 55px}
+.welcome{max-width:950px;margin:35px auto 0;text-align:center}
+.eyebrow{font-size:11px;letter-spacing:.13em;color:var(--accent);font-weight:800}
+h1{font-size:clamp(25px,3vw,34px);margin:5px 0 8px;line-height:1.15}
+.welcome>p{font-size:13px;color:var(--muted);margin:0 0 25px}
+.mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;text-align:left}
+.mode-card{background:white;border:1px solid var(--line);border-radius:16px;padding:22px 19px;min-height:190px;box-shadow:var(--shadow);color:var(--ink);text-align:left;transition:.18s ease}
+.mode-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 12px 30px rgba(32,127,134,.12)}
+.mode-icon{width:43px;height:43px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:20px;margin-bottom:15px}
+.mode-card strong{display:block;font-size:15px;margin-bottom:6px}
+.mode-card span{font-size:12px;color:var(--muted);line-height:1.5;display:block}
+.mode-card .choose{display:inline-block;margin-top:17px;color:var(--accent);font-weight:750;font-size:12px}
+.workspace{display:none}.workspace.active{display:block}
+.workspace-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:5px 0 18px;flex-wrap:wrap}
+.workspace-title{display:flex;align-items:center;gap:11px}
+.back-btn{border:1px solid var(--line);background:white;color:var(--muted);border-radius:9px;padding:8px 11px;font-size:12px;font-weight:700}
+.workspace-title h2{font-size:20px;margin:0}.workspace-title p{font-size:11px;color:var(--muted);margin:2px 0 0}
+.status{font-size:12px;background:white;border:1px solid var(--line);padding:8px 12px;border-radius:25px;white-space:nowrap}
+.status:before{content:"";display:inline-block;width:7px;height:7px;background:#c18b38;border-radius:50%;margin-right:7px}
+.status.ready:before{background:#268b69}
+.tabs{display:flex;gap:6px;overflow:auto;padding:5px;background:#e6eeee;border-radius:12px;margin:18px 0}
+.tab{border:0;background:transparent;color:#647477;padding:10px 15px;border-radius:9px;font-weight:700;white-space:nowrap;font-size:12px}
+.tab.active{background:white;color:var(--accent-dark);box-shadow:0 2px 7px rgba(0,0,0,.04)}
+.panel{display:none}.panel.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:white;border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);min-width:0}
+.card-head{display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:13px}
+.card h2{font-size:17px;margin:0 0 4px}.card h3{font-size:14px;margin:0 0 8px}
+.sub{font-size:12px;color:var(--muted);margin:0}
+.tag{font-size:10px;font-weight:750;padding:5px 9px;border-radius:20px;background:#edf3f3;color:#637477}
+.tag.green{background:var(--accent-soft);color:var(--accent-dark)}
+.drop{border:1.5px dashed #b8cccc;background:#f7fafa;border-radius:12px;padding:16px;text-align:center}
+.drop strong{display:block;font-size:13px;margin-bottom:4px}.drop p{font-size:11px;color:var(--muted);margin:0 0 10px}
+input[type=file]{display:block;width:100%;max-width:100%;font-size:12px;color:var(--muted)}
+input[type=file]::file-selector-button{background:var(--accent-soft);color:var(--accent-dark);border:1px solid #c9e0df;border-radius:7px;padding:7px 10px;margin-right:8px;font-weight:700;cursor:pointer}
+.video-wrap{position:relative;width:min(100%,300px);aspect-ratio:9/16;margin:14px auto 0;background:#101a21;border-radius:13px;overflow:hidden;display:grid;place-items:center}
+.video-wrap video,.video-wrap canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.video-wrap canvas{pointer-events:none}
+.placeholder{color:#aebbc2;font-size:12px;text-align:center;padding:15px;max-width:240px}
+.hidden{display:none!important}
+.controls{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:11px}
+.btn{border:1px solid var(--line);background:white;color:var(--ink);padding:8px 11px;border-radius:9px;font-size:12px;font-weight:700}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:white}
+.btn.primary:hover{background:var(--accent-dark)}
+.btn.dark{background:var(--header);border-color:var(--header);color:white}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+select,.field input{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:white;color:var(--ink);font-size:12px}
+.small-label{font-size:11px;color:var(--muted);font-weight:700}
+.note{font-size:12px;color:var(--muted);background:#f4f8f8;border-left:3px solid #8bb8b6;padding:10px 12px;border-radius:5px;margin-top:13px}
+.warning{background:var(--warn);border-left-color:#d5a24d;color:#70582e}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.metric{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.metric .name{font-size:11px;color:var(--muted);min-height:30px}
+.metric .value{font-size:24px;font-weight:760;margin:3px 0}
+.metric .unit{font-size:11px;color:var(--muted)}
+.metric .desc{font-size:10px;color:var(--muted);margin-top:4px}
+.section-title{display:flex;align-items:center;gap:10px;margin:22px 0 12px}
+.section-title h2{font-size:18px;margin:0}.section-title span{font-size:11px;color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:11px;color:var(--muted);font-weight:700}
+.field input{width:100%;font-size:13px}
+.table-scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-size:10px;text-transform:uppercase}
+.empty{color:var(--muted);font-size:12px;text-align:center;padding:24px}
+.footer{margin-top:25px;color:#879397;font-size:11px;text-align:center}
+.plane-selector{display:flex;gap:7px;background:#edf2f2;padding:5px;border-radius:10px;width:max-content;max-width:100%;margin-bottom:16px}
+.plane-option{border:0;background:transparent;padding:9px 15px;border-radius:8px;font-size:12px;font-weight:750;color:#68787b}
+.plane-option.active{background:white;color:var(--accent-dark);box-shadow:0 2px 7px rgba(0,0,0,.05)}
+.single-video{display:none}.single-video.active{display:block}
+.session-code{font-size:27px;font-weight:800;letter-spacing:.17em;color:var(--accent-dark);background:var(--accent-soft);padding:12px 18px;border-radius:10px;display:inline-block}
+.camera-preview{width:100%;max-height:300px;background:#101a21;border-radius:12px;object-fit:contain}
+.live-feed-box{position:relative;width:100%;height:300px;background:#101a21;border-radius:12px;overflow:hidden;display:grid;place-items:center}
+.live-feed-box video,.live-feed-box canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.live-feed-box canvas{pointer-events:none}
+.live-feed-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.session-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.result-block{margin-top:15px}
+.result-block h3{font-size:14px;margin:0 0 9px}
+.metric-note{font-size:10px;color:var(--muted);margin-top:5px}
+.comparison{font-size:11px;margin-top:7px;padding-top:7px;border-top:1px solid var(--line);color:var(--accent-dark)}
+@media(max-width:850px){.grid,.session-layout{grid-template-columns:1fr}.mode-grid{grid-template-columns:1fr}.mode-card{min-height:auto}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){header{padding:15px}.header-note{display:none}main{padding:20px 11px 40px}.card{padding:13px}.two{grid-template-columns:1fr}.video-wrap{width:min(100%,280px)}.tab{padding:9px 11px}.workspace-title h2{font-size:17px}.mode-card{padding:17px}}
+@media print{header,.tabs,.drop,.controls,.footer,.status,.back-btn{display:none!important}body{background:white}main{max-width:none;padding:0}.panel{display:none!important}#records{display:block!important}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="brand-mark">B</div><div><small>HUMAN MOVEMENT ANALYSIS</small><strong>BIOKINETIC LAB</strong></div></div>
+ <div class="header-note">ANÁLISIS DEL MOVIMIENTO<br>Herramienta académica</div>
+</header>
+<main>
+<section id="home" class="welcome">
+ <div class="eyebrow">LABORATORIO DE MOVIMIENTO</div><h1>Functional Reach Analysis</h1>
+ <p>Evaluación del alcance funcional mediante análisis del movimiento.</p>
+ <div class="mode-grid">
+  <button class="mode-card" data-workspace="upload"><div class="mode-icon">▤</div><strong>Cargar dos videos</strong><span>Importar el mismo intento grabado desde el plano frontal y sagital.</span><span class="choose">Seleccionar modalidad →</span></button>
+  <button class="mode-card" data-workspace="single"><div class="mode-icon">◫</div><strong>Analizar un solo plano</strong><span>Trabajar con un video. Elige entre vista sagital o frontal.</span><span class="choose">Seleccionar modalidad →</span></button>
+  <button class="mode-card" data-workspace="live"><div class="mode-icon">◎</div><strong>Dos dispositivos</strong><span>Registrar un mismo intento simultáneamente desde dos planos.</span><span class="choose">Seleccionar modalidad →</span></button>
+ </div><div class="footer">BIOKINETIC LAB · Functional Reach Analysis</div>
+</section>
+<section class="workspace" id="workspace">
+ <div class="workspace-head"><div class="workspace-title"><button class="back-btn" id="backHome">← Volver</button><div><h2 id="workspaceTitle">Cargar dos videos</h2><p id="workspaceSubtitle">Importa los videos del mismo intento.</p></div></div><div class="status" id="engineStatus">Preparando detector</div></div>
+ <div class="tabs"><button class="tab active" data-tab="capture">01 · Videos</button><button class="tab" data-tab="results" id="tabResults">02 · Indicadores</button><button class="tab" data-tab="records" id="tabRecords">03 · Registros</button></div>
+ <section class="panel active" id="capture-upload">
+  <div class="grid">
+   <article class="card">
+    <div class="card-head"><div><h2>Vista sagital</h2><p class="sub">Plano lateral</p></div><span class="tag">SAGITAL</span></div>
+    <div class="drop"><strong>Seleccionar video sagital</strong><p>Video lateral del intento evaluado.</p><input type="file" id="sagFile" accept="video/*"></div>
+    <div class="video-wrap"><div class="placeholder" id="sagPlaceholder">El video aparecerá aquí</div><video id="sagVideo" playsinline preload="metadata" class="hidden"></video><canvas id="sagCanvas"></canvas></div>
+    <div class="controls"><button class="btn primary" id="sagPlay" disabled>Reproducir</button><button class="btn" id="sagStepBack" disabled>− 1 cuadro</button><button class="btn" id="sagStep" disabled>+ 1 cuadro</button><select id="sagSpeed" disabled><option value="1">1×</option><option value=".75">0,75×</option><option value=".5" selected>0,5×</option><option value=".25">0,25×</option></select><span class="small-label" id="sagTime">00:00.00</span></div>
+    <div class="controls"><button class="btn dark" id="sagCapture" disabled>Registrar instante</button><span class="small-label" id="sagState">Sin video cargado</span></div>
+    <div class="note hidden" id="sagInstantResult"></div>
+   </article>
+   <article class="card">
+    <div class="card-head"><div><h2>Vista frontal</h2><p class="sub">Plano anterior</p></div><span class="tag">FRONTAL</span></div>
+    <div class="drop"><strong>Seleccionar video frontal</strong><p>Video anterior del mismo intento.</p><input type="file" id="frontFile" accept="video/*"></div>
+    <div class="video-wrap"><div class="placeholder" id="frontPlaceholder">El video aparecerá aquí</div><video id="frontVideo" playsinline preload="metadata" class="hidden"></video><canvas id="frontCanvas"></canvas></div>
+    <div class="controls"><button class="btn primary" id="frontPlay" disabled>Reproducir</button><button class="btn" id="frontStepBack" disabled>− 1 cuadro</button><button class="btn" id="frontStep" disabled>+ 1 cuadro</button><select id="frontSpeed" disabled><option value="1">1×</option><option value=".75">0,75×</option><option value=".5" selected>0,5×</option><option value=".25">0,25×</option></select><span class="small-label" id="frontTime">00:00.00</span></div>
+    <div class="controls"><button class="btn dark" id="frontCapture" disabled>Registrar instante</button><span class="small-label" id="frontState">Sin video cargado</span></div>
+    <div class="note hidden" id="frontInstantResult"></div>
+   </article>
+  </div>
+ </section>
+ <section class="panel" id="capture-single">
+  <div class="card"><div class="card-head"><div><h2>Seleccionar plano de análisis</h2><p class="sub">Elige el plano correspondiente al video que cargarás.</p></div></div>
+   <div class="plane-selector"><button class="plane-option active" data-plane="sag">Sagital</button><button class="plane-option" data-plane="front">Frontal</button></div>
+   <div class="single-video active" id="single-sag"><div class="drop"><strong>Seleccionar video sagital</strong><p>Video del plano lateral.</p><input type="file" id="singleSagFile" accept="video/*"></div><div class="video-wrap"><div class="placeholder" id="singleSagPlaceholder">El video aparecerá aquí</div><video id="singleSagVideo" playsinline preload="metadata" class="hidden"></video><canvas id="singleSagCanvas"></canvas></div><div class="controls"><button class="btn primary" id="singleSagPlay" disabled>Reproducir</button><button class="btn" id="singleSagBack" disabled>− 1 cuadro</button><button class="btn" id="singleSagNext" disabled>+ 1 cuadro</button><select id="singleSagSpeed" disabled><option value="1">1×</option><option value=".75">0,75×</option><option value=".5" selected>0,5×</option><option value=".25">0,25×</option></select><span class="small-label" id="singleSagTime">00:00.00</span></div><div class="controls"><button class="btn dark" id="singleSagCapture" disabled>Registrar instante</button><span class="small-label" id="singleSagState">Sin video cargado</span></div><div class="note hidden" id="singleSagInstantResult"></div></div>
+   <div class="single-video" id="single-front"><div class="drop"><strong>Seleccionar video frontal</strong><p>Video del plano anterior.</p><input type="file" id="singleFrontFile" accept="video/*"></div><div class="video-wrap"><div class="placeholder" id="singleFrontPlaceholder">El video aparecerá aquí</div><video id="singleFrontVideo" playsinline preload="metadata" class="hidden"></video><canvas id="singleFrontCanvas"></canvas></div><div class="controls"><button class="btn primary" id="singleFrontPlay" disabled>Reproducir</button><button class="btn" id="singleFrontBack" disabled>− 1 cuadro</button><button class="btn" id="singleFrontNext" disabled>+ 1 cuadro</button><select id="singleFrontSpeed" disabled><option value="1">1×</option><option value=".75">0,75×</option><option value=".5" selected>0,5×</option><option value=".25">0,25×</option></select><span class="small-label" id="singleFrontTime">00:00.00</span></div><div class="controls"><button class="btn dark" id="singleFrontCapture" disabled>Registrar instante</button><span class="small-label" id="singleFrontState">Sin video cargado</span></div><div class="note hidden" id="singleFrontInstantResult"></div></div>
+  </div>
+ </section>
+ <section class="panel" id="capture-live">
+  <div class="card"><h2>Conexión entre dispositivos</h2><p class="sub">Crea una sesión en un dispositivo y conecta el segundo mediante el código.</p>
+   <div class="session-layout" style="margin-top:17px">
+    <div class="card" style="box-shadow:none;background:#fbfdfd"><h3>Dispositivo principal</h3><p class="sub">Crear una nueva sesión.</p><div class="controls"><button class="btn primary" id="createSession">Crear sesión</button></div><div id="sessionCodeArea" class="empty">No hay una sesión activa.</div></div>
+    <div class="card" style="box-shadow:none;background:#fbfdfd"><h3>Segundo dispositivo</h3><p class="sub">Ingresar el código de sesión.</p><div class="field" style="margin-top:12px"><label for="joinCode">Código de conexión</label><input id="joinCode" placeholder="Código de 6 dígitos" inputmode="numeric" maxlength="6"></div><div class="controls"><button class="btn primary" id="joinSession">Conectar</button></div><div id="connectionStatus" class="small-label">Sin conexión</div></div>
+   </div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Configuración de cámara</h2><div class="two" style="margin-top:12px"><div class="field"><label for="cameraPlane">Plano de grabación</label><select id="cameraPlane"><option value="sag">Sagital · lateral</option><option value="front">Frontal · anterior</option></select></div><div class="field"><label for="cameraFacing">Cámara del dispositivo</label><select id="cameraFacing"><option value="environment">Trasera</option><option value="user">Frontal</option></select></div></div>
+   <div id="liveGrid" style="margin-top:14px">
+    <div id="localPreviewBox">
+     <div class="live-feed-head hidden" id="localLiveHead"><span class="small-label">Este dispositivo (Principal)</span><span class="tag green" id="localPlaneTag">SAGITAL</span></div>
+     <div class="live-feed-box"><div class="placeholder" id="localPlaceholder">Activa tu cámara para ver la vista previa</div><video id="livePreview" autoplay muted playsinline></video><canvas id="liveLocalCanvas"></canvas></div>
+    </div>
+    <div id="remotePreviewBox" class="hidden">
+     <div class="live-feed-head"><span class="small-label">Segundo dispositivo (En vivo)</span><span class="tag green" id="remotePlaneTag">FRONTAL</span></div>
+     <div class="live-feed-box"><div class="placeholder" id="remotePlaceholder">Esperando video en vivo del segundo dispositivo…</div><video id="remotePreview" autoplay muted playsinline></video><canvas id="liveRemoteCanvas"></canvas></div>
+    </div>
+   </div>
+   <div class="controls"><button class="btn" id="startCamera">Activar cámara</button><button class="btn primary" id="startRecording" disabled>Iniciar grabación sincronizada</button><button class="btn" id="stopRecording" disabled>Detener y guardar</button></div><div class="small-label" id="recordingStatus" style="text-align:center;margin-top:9px">Cámara desactivada.</div>
+   <div class="note">El dispositivo principal muestra ambos videos en vivo con los puntos corporales de referencia, inicia ambas grabaciones mediante una señal programada y procesa los resultados de los dos planos inmediatamente al detener la grabación. Cada dispositivo descarga su propio video localmente.</div>
+  </div>
+ </section>
+ <div class="card" style="margin-top:18px"><h2>Datos de la evaluación</h2><div class="two" style="margin-top:12px"><div class="field"><label for="participant">Nombre o código del participante</label><input id="participant" placeholder="Ej. Participante 01"></div><div class="field"><label for="trial">Intento o evaluación</label><input id="trial" placeholder="Ej. Evaluación 1"></div></div><div class="field" style="margin-top:12px"><label for="notes">Observaciones</label><input id="notes" placeholder="Observaciones opcionales"></div></div>
+ <section class="panel" id="results">
+  <div class="card"><div class="section-title"><h2>Alcance funcional · Plano sagital</h2><span>Vista lateral · Desplazamiento anterior y estrategia segmentaria</span></div><div class="metrics" id="sagMetrics"><div class="empty">Carga y reproduce un video sagital para analizar el movimiento.</div></div><div class="section-title"><h2>Alcance funcional · Plano frontal</h2><span>Vista anterior · Inclinación lateral, alineación y simetría</span></div><div class="metrics" id="frontMetrics"><div class="empty">Carga y reproduce un video frontal para analizar el movimiento.</div></div><div class="note warning">Los indicadores son estimaciones geométricas 2D calculadas en píxeles sobre la imagen y normalizadas respecto a la «longitud corporal proyectada» (distancia 2D entre hombro y tobillo en el cuadro). Sin calibración física no equivalen a centímetros, metros ni al desplazamiento real del centro de masa.</div></div>
+  <div class="card" style="margin-top:18px"><h2>Referencias para interpretar los resultados</h2>
+   <div class="result-block"><h3>Plano sagital · Desplazamiento anterior de la mano y estrategia segmentaria</h3><p class="sub">Evalúa el desplazamiento horizontal de la muñeca en píxeles (px) y como porcentaje de la longitud corporal proyectada, junto con la participación segmentaria del hombro y la pelvis (cadera) y el ángulo de elevación del miembro superior. El desplazamiento segmentario de muñeca, hombro o pelvis es un indicador indirecto del movimiento y no equivale al desplazamiento del centro de masa.</p></div>
+   <div class="result-block"><h3>Inclinación del tronco (sagital y frontal)</h3><p class="sub">En el plano sagital se informa la inclinación anteroposterior del tronco (ángulo entre cadera y hombro respecto a la vertical); en el plano frontal se informa la inclinación lateral. Se describe la magnitud y dirección del cambio en grados (°) sin asumir que una mayor inclinación represente necesariamente mejor o peor equilibrio.</p></div>
+   <div class="result-block"><h3>Plano frontal · Alineación corporal y asimetrías bilaterales</h3><p class="sub">Evalúa la inclinación de la línea biacromial (hombros) y de la línea pélvica en grados (°), además de las diferencias verticales entre ambos lados únicamente cuando los puntos anatómicos bilaterales cuentan con visibilidad suficiente en el cuadro.</p></div>
+   <div class="result-block"><h3>Referencia distal (tobillos) y compensaciones</h3><p class="sub">El desplazamiento relativo de los tobillos se expresa en píxeles y como porcentaje de la longitud corporal proyectada. Permite observar posibles ajustes o compensaciones posturales, pero el video 2D no confirma por sí solo pérdida de contacto con el suelo ni despegue plantar.</p></div>
+   <div class="result-block"><h3>Tiempo de ejecución, velocidad y trayectoria</h3><p class="sub">Se informa la duración de la fase (s), la velocidad media y la variabilidad de velocidad en píxeles por segundo (px/s). Estos valores describen la continuidad y ritmo del recorrido de forma descriptiva, sin asumir que una ejecución más rápida o una trayectoria más recta indique mejor equilibrio.</p></div>
+   <div class="note warning">No se asignan categorías de normalidad ni riesgo clínico a partir de umbrales universales. Las comparaciones entre sesiones son más confiables cuando se mantienen el mismo plano, resolución, distancia, altura de cámara, protocolo y extremidad evaluada.</div>
+  </div>
+ </section>
+ <section class="panel" id="records">
+  <div class="card"><div class="card-head"><div><h2>Registros guardados</h2><p class="sub">Evaluaciones almacenadas en este navegador.</p></div><div class="controls"><button class="btn" id="exportCsv">Exportar CSV</button><button class="btn" id="exportJson">Exportar JSON</button></div></div>
+   <div class="table-scroll"><table id="recordsTable"><thead><tr><th>Participante</th><th>Intento</th><th>Plano</th><th>Despl. principal (% ref.)</th><th>Tronco (Δ°)</th><th>Hombros (Δ°)</th><th>Base distal (% ref.)</th><th>Fecha</th></tr></thead><tbody><tr><td colspan="8" class="empty">Todavía no hay registros.</td></tr></tbody></table></div>
+   <div class="controls"><button class="btn" id="printReport">Imprimir / Guardar PDF</button><button class="btn" id="clearRecords">Borrar registros</button></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h2>Importar evaluación</h2><p class="sub">Carga un archivo JSON exportado anteriormente.</p><div class="controls"><input type="file" id="importJson" accept=".json,application/json"><span class="small-label" id="importStatus"></span></div></div>
+ </section>
+ <div class="footer">BIOKINETIC LAB · Functional Reach Analysis · Herramienta académica · No sustituye una evaluación clínica.</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const STORAGE_KEY='biokineticLabFRTRecords_v2';
+const PEER_OPTS={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}};
+const liveWorkCanvas=document.createElement('canvas');
+const liveWorkCtx=liveWorkCanvas.getContext('2d',{willReadFrequently:false});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const state={
+ pose:null,poseReady:false,poseQueue:Promise.resolve(),poseHandler:null,
+ records:[],latest:{sag:null,front:null},
+ busy:{sag:false,front:false},pending:{sag:false,front:false},streams:{},
+ players:{},
+ peer:null,connection:null,mediaCall:null,role:null,remotePlane:null,clockOffset:0,
+ recorder:null,recordedChunks:[],remoteRecorder:null,remoteChunks:[],
+ remoteSnapshots:[],snapshotTimer:null,
+ samples:{sag:[],front:[]},activeVideo:{sag:null,front:null},analysis:{sag:null,front:null},
+ liveRecording:false,analyzingLive:false,liveOverlayRunning:false,liveStartMs:0,timers:{start:null}
+};
+try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');if(Array.isArray(saved))state.records=saved}catch(e){}
+const cfg={
+ sag:{video:$('sagVideo'),canvas:$('sagCanvas'),file:$('sagFile'),play:$('sagPlay'),speed:$('sagSpeed'),capture:$('sagCapture'),status:$('sagState'),time:$('sagTime'),placeholder:$('sagPlaceholder'),back:$('sagStepBack'),next:$('sagStep'),instant:$('sagInstantResult'),metrics:$('sagMetrics')},
+ front:{video:$('frontVideo'),canvas:$('frontCanvas'),file:$('frontFile'),play:$('frontPlay'),speed:$('frontSpeed'),capture:$('frontCapture'),status:$('frontState'),time:$('frontTime'),placeholder:$('frontPlaceholder'),back:$('frontStepBack'),next:$('frontStep'),instant:$('frontInstantResult')}
+};
+const singleCfg={
+ sag:{video:$('singleSagVideo'),canvas:$('singleSagCanvas'),file:$('singleSagFile'),play:$('singleSagPlay'),speed:$('singleSagSpeed'),capture:$('singleSagCapture'),status:$('singleSagState'),time:$('singleSagTime'),placeholder:$('singleSagPlaceholder'),back:$('singleSagBack'),next:$('singleSagNext'),instant:$('singleSagInstantResult')},
+ front:{video:$('singleFrontVideo'),canvas:$('singleFrontCanvas'),file:$('singleFrontFile'),play:$('singleFrontPlay'),speed:$('singleFrontSpeed'),capture:$('singleFrontCapture'),status:$('singleFrontState'),time:$('singleFrontTime'),placeholder:$('singleFrontPlaceholder'),back:$('singleFrontBack'),next:$('singleFrontNext'),instant:$('singleFrontInstantResult')}
+};
+let currentMode='upload';
+function setEngine(message,ready=false){$('engineStatus').textContent=message;$('engineStatus').classList.toggle('ready',ready)}
+function ensureLiveVideosPlaying(){
+ const lv=$('livePreview'),rv=$('remotePreview');
+ if(state.streams.local){lv.muted=true;lv.playsInline=true;if(lv.paused)lv.play().catch(()=>{})}
+ if(state.streams.remote){rv.muted=true;rv.playsInline=true;if(rv.paused)rv.play().catch(()=>{})}
+}
+function clearCanvas(canvas){
+ if(canvas&&canvas.width&&canvas.height)canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+}
+function applyRoleUI(role){
+ const isJoiner=role==='joiner'&&currentMode==='live';
+ $('tabResults').classList.toggle('hidden',isJoiner);
+ $('tabRecords').classList.toggle('hidden',isJoiner);
+ if(isJoiner)showTab('capture');
+ const isHost=role==='host'&&currentMode==='live';
+ $('liveGrid').classList.toggle('session-layout',isHost);
+ $('localLiveHead').classList.toggle('hidden',!isHost);
+ $('remotePreviewBox').classList.toggle('hidden',!isHost);
+ updateLiveLabels();
+ ensureLiveVideosPlaying();
+ ensureLiveOverlayLoop();
+}
+function updateLiveLabels(){
+ const localPlane=$('cameraPlane').value;
+ const remotePlane=state.remotePlane||(localPlane==='sag'?'front':'sag');
+ $('localPlaneTag').textContent=localPlane==='sag'?'SAGITAL':'FRONTAL';
+ $('remotePlaneTag').textContent=remotePlane==='sag'?'SAGITAL':'FRONTAL';
+}
+function showWorkspace(mode){
+ currentMode=mode;$('home').style.display='none';$('workspace').classList.add('active');
+ const titles={upload:['Cargar dos videos','Importa el mismo intento desde los planos frontal y sagital.'],single:['Analizar un solo plano','Selecciona el plano que deseas analizar.'],live:['Dos dispositivos','Configura las cámaras para registrar el mismo intento.']};
+ $('workspaceTitle').textContent=titles[mode][0];$('workspaceSubtitle').textContent=titles[mode][1];
+ document.querySelectorAll('.panel[id^="capture-"]').forEach(p=>p.classList.remove('active'));
+ $('capture-'+mode).classList.add('active');showTab('capture');
+ if(mode==='single')setSinglePlane('sag');
+ applyRoleUI(mode==='live'?state.role:null);
+}
+function showHome(){$('workspace').classList.remove('active');$('home').style.display='block';applyRoleUI(null)}
+document.querySelectorAll('[data-workspace]').forEach(b=>b.addEventListener('click',()=>showWorkspace(b.dataset.workspace)));
+$('backHome').addEventListener('click',showHome);
+function showTab(id){
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));
+ document.querySelectorAll('.panel').forEach(p=>{if(p.id==='results'||p.id==='records')p.classList.toggle('active',p.id===id)});
+ const cap=$('capture-'+currentMode);if(cap)cap.classList.toggle('active',id==='capture');
+ if(id==='capture'&&currentMode==='live'){ensureLiveVideosPlaying();ensureLiveOverlayLoop();}
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function setSinglePlane(plane){
+ document.querySelectorAll('.plane-option').forEach(b=>b.classList.toggle('active',b.dataset.plane===plane));
+ document.querySelectorAll('.single-video').forEach(p=>p.classList.toggle('active',p.id==='single-'+plane));
+}
+document.querySelectorAll('.plane-option').forEach(b=>b.addEventListener('click',()=>setSinglePlane(b.dataset.plane)));
+function fmtTime(t){if(!Number.isFinite(t))return'00:00.00';return String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(2).padStart(5,'0')}
+function visible(p,minVis=.35){return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.visibility===undefined||p.visibility>=minVis)}
+function toPx(p,w,h){return{x:p.x*w,y:p.y*h}}
+function midpoint(a,b){return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
+function segmentVertical(a,b){return Math.atan2(b.x-a.x,a.y-b.y)*180/Math.PI}
+function segmentDownVertical(a,b){return Math.atan2(b.x-a.x,b.y-a.y)*180/Math.PI}
+function jointAngleDeg(a,b,c){
+ const v1={x:a.x-b.x,y:a.y-b.y},v2={x:c.x-b.x,y:c.y-b.y};
+ const m1=Math.hypot(v1.x,v1.y),m2=Math.hypot(v2.x,v2.y);
+ if(m1<1e-5||m2<1e-5)return null;
+ const cos=Math.max(-1,Math.min(1,(v1.x*v2.x+v1.y*v2.y)/(m1*m2)));
+ return Math.acos(cos)*180/Math.PI;
+}
+function calcSag(l,frameW=1,frameH=1){
+ const w=(Number.isFinite(frameW)&&frameW>1)?frameW:1;
+ const h=(Number.isFinite(frameH)&&frameH>1)?frameH:1;
+ const hasPixelScale=w>1&&h>1;
+ const rightScore=(l[12]?.visibility||0)+(l[16]?.visibility||0)+(l[24]?.visibility||0)+(l[28]?.visibility||0);
+ const leftScore=(l[11]?.visibility||0)+(l[15]?.visibility||0)+(l[23]?.visibility||0)+(l[27]?.visibility||0);
+ const side=rightScore>=leftScore?'right':'left';
+ const hipRaw=l[side==='right'?24:23],ankleRaw=l[side==='right'?28:27],shoulderRaw=l[side==='right'?12:11],elbowRaw=l[side==='right'?14:13],wristRaw=l[side==='right'?16:15];
+ if(![hipRaw,shoulderRaw,wristRaw].every(p=>visible(p,.35)))return null;
+ const hip=toPx(hipRaw,w,h),shoulder=toPx(shoulderRaw,w,h),wrist=toPx(wristRaw,w,h);
+ const elbow=visible(elbowRaw,.35)?toPx(elbowRaw,w,h):null;
+ const ankleDetected=visible(ankleRaw,.25);
+ const trunkLenPx=Math.hypot(shoulder.x-hip.x,shoulder.y-hip.y);
+ const ankPt=ankleDetected?toPx(ankleRaw,w,h):{x:hip.x,y:Math.min(h*.98,hip.y+Math.max(h*.2,trunkLenPx*1.25))};
+ const projectedBodyLength=Math.hypot(shoulder.x-ankPt.x,shoulder.y-ankPt.y);
+ if(projectedBodyLength<(hasPixelScale?24:.08))return null;
+ const armElevation=Math.abs(segmentDownVertical(shoulder,wrist));
+ const elbowAngle=elbow?jointAngleDeg(shoulder,elbow,wrist):null;
+ return{
+  side,frameW:w,frameH:h,hasPixelScale,ankleDetected,
+  trunkAngle:segmentVertical(hip,shoulder),
+  armElevation,elbowAngle,
+  wristX:wrist.x,wristY:wrist.y,
+  shoulderX:shoulder.x,shoulderY:shoulder.y,
+  hipX:hip.x,hipY:hip.y,
+  ankleX:ankPt.x,ankleY:ankPt.y,
+  projectedBodyLength
+ };
+}
+function calcFront(l,frameW=1,frameH=1){
+ const w=(Number.isFinite(frameW)&&frameW>1)?frameW:1;
+ const h=(Number.isFinite(frameH)&&frameH>1)?frameH:1;
+ const hasPixelScale=w>1&&h>1;
+ const lhRaw=l[23],rhRaw=l[24],lsRaw=l[11],rsRaw=l[12],lwRaw=l[15],rwRaw=l[16],laRaw=l[27],raRaw=l[28];
+ if(![lsRaw,rsRaw].every(p=>visible(p,.35)))return null;
+ const ls=toPx(lsRaw,w,h),rs=toPx(rsRaw,w,h);
+ const sh=midpoint(ls,rs);
+ const bilateralHips=visible(lhRaw,.35)&&visible(rhRaw,.35);
+ const lh=visible(lhRaw,.35)?toPx(lhRaw,w,h):null;
+ const rh=visible(rhRaw,.35)?toPx(rhRaw,w,h):null;
+ const hip=bilateralHips?midpoint(lh,rh):(lh||(rh||{x:sh.x,y:Math.min(h*.95,sh.y+h*.3)}));
+ const wr=(visible(lwRaw,.35)&&visible(rwRaw,.35))?midpoint(toPx(lwRaw,w,h),toPx(rwRaw,w,h)):(visible(lwRaw,.35)?toPx(lwRaw,w,h):(visible(rwRaw,.35)?toPx(rwRaw,w,h):sh));
+ const bilateralAnkles=visible(laRaw,.25)&&visible(raRaw,.25);
+ const la=visible(laRaw,.25)?toPx(laRaw,w,h):null;
+ const ra=visible(raRaw,.25)?toPx(raRaw,w,h):null;
+ const trunkLenPx=Math.hypot(sh.x-hip.x,sh.y-hip.y);
+ const ank=bilateralAnkles?midpoint(la,ra):(la||(ra||{x:hip.x,y:Math.min(h*.98,hip.y+Math.max(h*.2,trunkLenPx*1.25))}));
+ const projectedBodyLength=Math.hypot(sh.x-ank.x,sh.y-ank.y);
+ if(projectedBodyLength<(hasPixelScale?24:.08))return null;
+ const shoulderTilt=Math.atan2(rs.y-ls.y,rs.x-ls.x)*180/Math.PI;
+ const pelvicTilt=bilateralHips?(Math.atan2(rh.y-lh.y,rh.x-lh.x)*180/Math.PI):null;
+ const shoulderHeightDiffPx=Math.abs(ls.y-rs.y);
+ const higherShoulder=Math.abs(ls.y-rs.y)<(hasPixelScale?2:.003)?'nivelados':(ls.y<rs.y?'hombro izquierdo más elevado en imagen':'hombro derecho más elevado en imagen');
+ const pelvicHeightDiffPx=bilateralHips?Math.abs(lh.y-rh.y):null;
+ return{
+  frameW:w,frameH:h,hasPixelScale,bilateralHips,bilateralAnkles,
+  shoulderTilt,pelvicTilt,
+  trunkAngle:segmentVertical(hip,sh),
+  wristX:wr.x,wristY:wr.y,
+  shoulderX:sh.x,shoulderY:sh.y,
+  hipX:hip.x,hipY:hip.y,
+  ankleX:ank.x,ankleY:ank.y,
+  projectedBodyLength,
+  shoulderHeightDiffPx,higherShoulder,
+  pelvicHeightDiffPx
+ };
+}
+function draw(ctx,canvas,l,valid=true){
+ ctx.clearRect(0,0,canvas.width,canvas.height);if(!l)return;
+ const chains=[[11,12],[23,24],[11,23],[12,24],[11,13,15],[12,14,16],[23,25,27],[24,26,28]];
+ const refJoints=[11,12,13,14,15,16,23,24,25,26,27,28];
+ const baseDim=Math.min(canvas.width,canvas.height);
+ ctx.lineCap='round';
+ ctx.lineWidth=Math.max(2,baseDim*.0065);
+ ctx.strokeStyle=valid?'#75c9bd':'#f4b961';
+ chains.forEach(chain=>{
+  ctx.beginPath();let started=false;
+  chain.forEach(i=>{
+   const p=l[i];
+   if(!visible(p,.35)){started=false;return}
+   const x=p.x*canvas.width,y=p.y*canvas.height;
+   if(!started){ctx.moveTo(x,y);started=true}else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+ });
+ const r=Math.max(3,baseDim*.01);
+ refJoints.forEach(i=>{
+  const p=l[i];
+  if(!visible(p,.35))return;
+  const x=p.x*canvas.width,y=p.y*canvas.height;
+  ctx.beginPath();
+  ctx.fillStyle=(i===15||i===16)?'#ffd166':'#e9fff9';
+  ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fill();
+  ctx.lineWidth=Math.max(1.2,r*.35);
+  ctx.strokeStyle='#101a21';
+  ctx.stroke();
+ });
+}
+function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.crossOrigin='anonymous';s.async=true;s.onload=()=>window.Pose?resolve():reject(new Error('No se pudo iniciar MediaPipe'));s.onerror=()=>reject(new Error('No se pudo descargar MediaPipe'));document.head.appendChild(s)})}
+async function loadPoseLibrary(){
+ if(window.Pose)return;
+ for(const source of [{script:'https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js',base:'https://cdn.jsdelivr.net/npm/@mediapipe/pose/'},{script:'https://unpkg.com/@mediapipe/pose/pose.js',base:'https://unpkg.com/@mediapipe/pose/'}]){
+  try{await loadScript(source.script);window.poseAssetBase=source.base;return}catch(e){}
+ }
+ throw new Error('No se pudo cargar el detector');
+}
+async function initPose(){
+ setEngine('Preparando detector…');
+ try{
+  await loadPoseLibrary();
+  const pose=new Pose({locateFile:file=>(window.poseAssetBase||'https://cdn.jsdelivr.net/npm/@mediapipe/pose/')+file});
+  pose.setOptions({modelComplexity:1,smoothLandmarks:true,enableSegmentation:false,minDetectionConfidence:.5,minTrackingConfidence:.5});
+  pose.onResults(results=>{if(state.poseHandler)state.poseHandler(results)});
+  state.pose=pose;state.poseReady=true;
+  setEngine('Detector listo',true);
+  ensureLiveOverlayLoop();
+ }catch(e){
+  console.error(e);setEngine('Detector no disponible');
+  const n=document.createElement('div');n.className='note warning';n.textContent='No se pudo iniciar el detector. Los videos podrán reproducirse, pero no habrá análisis automático.';
+  $('capture-'+currentMode).prepend(n);
+ }
+}
+function sendToPose(imageSource){
+ if(!state.poseReady||!state.pose)return Promise.resolve(null);
+ const task=state.poseQueue.then(()=>new Promise(resolve=>{
+  let finished=false;
+  const finish=res=>{if(finished)return;finished=true;clearTimeout(timer);state.poseHandler=null;resolve(res)};
+  const timer=setTimeout(()=>finish(null),4000);
+  state.poseHandler=results=>finish(results);
+  state.pose.send({image:imageSource}).catch(()=>finish(null));
+ }));
+ state.poseQueue=task.catch(()=>{});
+ return task;
+}
+async function drawLiveSkeletonOn(video,canvas,plane){
+ if(!state.poseReady||!video||video.readyState<2||!video.videoWidth||!video.videoHeight)return 0;
+ const t0=performance.now();
+ const maxSide=256;
+ const scale=Math.min(1,maxSide/Math.max(video.videoWidth,video.videoHeight));
+ const w=Math.max(2,Math.round(video.videoWidth*scale));
+ const h=Math.max(2,Math.round(video.videoHeight*scale));
+ if(liveWorkCanvas.width!==w||liveWorkCanvas.height!==h){liveWorkCanvas.width=w;liveWorkCanvas.height=h}
+ if(canvas.width!==video.videoWidth||canvas.height!==video.videoHeight){canvas.width=video.videoWidth;canvas.height=video.videoHeight}
+ liveWorkCtx.drawImage(video,0,0,w,h);
+ const res=await sendToPose(liveWorkCanvas);
+ const l=res?.poseLandmarks||null;
+ const m=l?(plane==='sag'?calcSag(l,video.videoWidth,video.videoHeight):calcFront(l,video.videoWidth,video.videoHeight)):null;
+ draw(canvas.getContext('2d'),canvas,l,!!m);
+ return performance.now()-t0;
+}
+async function ensureLiveOverlayLoop(){
+ if(state.liveOverlayRunning)return;
+ state.liveOverlayRunning=true;
+ try{
+  while(true){
+   const onLiveTab=currentMode==='live'&&$('capture-live').classList.contains('active');
+   const hasAnyStream=!!(state.streams.local||state.streams.remote);
+   if(!onLiveTab||!hasAnyStream)break;
+   if(!state.poseReady||state.analyzingLive){await sleep(300);continue}
+   if(state.role==='joiner'&&state.liveRecording){await sleep(350);continue}
+
+   let elapsed=0;
+   if(state.streams.local){
+    elapsed+=await drawLiveSkeletonOn($('livePreview'),$('liveLocalCanvas'),$('cameraPlane').value);
+   }
+   if(state.role==='host'&&state.streams.remote&&!state.analyzingLive){
+    const localPlane=$('cameraPlane').value;
+    const remotePlane=(state.remotePlane&&state.remotePlane!==localPlane)?state.remotePlane:(localPlane==='sag'?'front':'sag');
+    elapsed+=await drawLiveSkeletonOn($('remotePreview'),$('liveRemoteCanvas'),remotePlane);
+   }
+   const minPause=state.liveRecording?260:160;
+   await sleep(Math.max(minPause,Math.round(elapsed*2.5)));
+  }
+ }finally{
+  state.liveOverlayRunning=false;
+ }
+}
+function updateAllCaptures(kind,m){
+ const available=!!m;cfg[kind].capture.disabled=!available;singleCfg[kind].capture.disabled=!available;
+ cfg[kind].status.textContent=available?'Puntos corporales detectados':'Esperando puntos corporales visibles';
+ singleCfg[kind].status.textContent=available?'Puntos corporales detectados':'Esperando puntos corporales visibles';
+}
+function recordSample(kind,timeSec,m){
+ if(!m||!Number.isFinite(timeSec))return;
+ const samples=state.samples[kind];
+ const existingIdx=samples.findIndex(p=>Math.abs(p.time-timeSec)<.025);
+ if(existingIdx>=0){
+  samples[existingIdx]={time:timeSec,...m};
+ }else{
+  samples.push({time:timeSec,...m});
+  samples.sort((a,b)=>a.time-b.time);
+ }
+}
+async function processFrame(kind,video){
+ if(!state.poseReady||!video||video.readyState<2||!video.videoWidth)return;
+ state.activeVideo[kind]=video;
+ if(state.busy[kind]){state.pending[kind]=true;return}
+ state.busy[kind]=true;
+ try{
+  do{
+   state.pending[kind]=false;
+   const results=await sendToPose(video);
+   const landmarks=results?.poseLandmarks||null;
+   const vw=video.videoWidth||1,vh=video.videoHeight||1;
+   const m=landmarks?(kind==='sag'?calcSag(landmarks,vw,vh):calcFront(landmarks,vw,vh)):null;
+   state.latest[kind]=m;
+   if(m){
+    recordSample(kind,video.currentTime,m);
+   }
+   [cfg[kind],singleCfg[kind]].forEach(c=>{
+    if(c.video.src&&landmarks)draw(c.canvas.getContext('2d'),c.canvas,landmarks,!!m);
+    else if(c.video.src)c.canvas.getContext('2d').clearRect(0,0,c.canvas.width,c.canvas.height);
+   });
+   updateAllCaptures(kind,m);
+  }while(state.pending[kind]);
+ }catch(e){console.error(e)}finally{state.busy[kind]=false}
+}
+function getPlayerState(video){
+ if(!state.players[video.id]){
+  state.players[video.id]={rafId:null,wantPlay:false,playPromise:null};
+ }
+ return state.players[video.id];
+}
+function stopPlayerRaf(ps){
+ if(ps.rafId!==null){cancelAnimationFrame(ps.rafId);ps.rafId=null}
+}
+function animationLoop(kind,video){
+ const ps=getPlayerState(video);
+ stopPlayerRaf(ps);
+ if(!ps.wantPlay||video.paused||video.ended)return;
+ processFrame(kind,video);
+ ps.rafId=requestAnimationFrame(()=>animationLoop(kind,video));
+}
+async function setVideoPlayback(c,kind,shouldPlay){
+ const video=c.video;
+ const ps=getPlayerState(video);
+ ps.wantPlay=shouldPlay;
+ c.play.textContent=shouldPlay?'Pausar':'Reproducir';
+ if(shouldPlay){
+  if(video.ended||(Number.isFinite(video.duration)&&video.currentTime>=video.duration-.02)){
+   video.currentTime=0;
+   state.samples[kind]=[];
+   state.analysis[kind]=null;
+   if(c.instant){c.instant.classList.add('hidden');c.instant.innerHTML=''}
+  }
+  state.activeVideo[kind]=video;
+  try{
+   if(ps.playPromise){await ps.playPromise.catch(()=>{})}
+   if(!ps.wantPlay)return;
+   const p=video.play();
+   ps.playPromise=p;
+   await p;
+   ps.playPromise=null;
+   if(!ps.wantPlay){video.pause();return}
+   animationLoop(kind,video);
+  }catch(e){
+   ps.playPromise=null;
+   if(e&&e.name==='AbortError')return;
+   ps.wantPlay=false;
+   c.play.textContent='Reproducir';
+   c.status.textContent='No se pudo reproducir';
+  }
+ }else{
+  stopPlayerRaf(ps);
+  try{
+   if(ps.playPromise){await ps.playPromise.catch(()=>{})}
+   video.pause();
+  }catch(e){}
+  c.play.textContent='Reproducir';
+ }
+}
+function setVideoSource(c,kind){
+ const video=c.video;
+ const ps=getPlayerState(video);
+ c.file.addEventListener('change',()=>{
+  const file=c.file.files?.[0];if(!file)return;
+  if(!file.type.startsWith('video/')){alert('Selecciona un archivo de video válido.');c.file.value='';return}
+  ps.wantPlay=false;
+  stopPlayerRaf(ps);
+  if(video.dataset.url)URL.revokeObjectURL(video.dataset.url);
+  const url=URL.createObjectURL(file);video.src=url;video.dataset.url=url;video.classList.remove('hidden');c.placeholder.classList.add('hidden');
+  state.samples[kind]=[];state.analysis[kind]=null;state.latest[kind]=null;
+  if(c.instant){c.instant.classList.add('hidden');c.instant.innerHTML=''}
+  video.onloadedmetadata=()=>{
+   if(!Number.isFinite(video.duration)||video.duration<=0){alert('No se pudo leer la duración del video.');return}
+   video.pause();video.currentTime=0;video.playbackRate=Number(c.speed.value);
+   c.play.textContent='Reproducir';
+   c.play.disabled=false;c.speed.disabled=false;c.capture.disabled=true;c.back.disabled=false;c.next.disabled=false;
+   c.canvas.width=video.videoWidth;c.canvas.height=video.videoHeight;c.status.textContent=file.name;state.activeVideo[kind]=video;
+   processFrame(kind,video);
+  };
+  video.onerror=()=>{c.status.textContent='No se pudo abrir el video';alert('Prueba exportar el video como MP4 H.264.')};
+ });
+ c.play.addEventListener('click',()=>{
+  setVideoPlayback(c,kind,!ps.wantPlay);
+ });
+ video.addEventListener('play',()=>{
+  ps.wantPlay=true;
+  c.play.textContent='Pausar';
+  state.activeVideo[kind]=video;
+  animationLoop(kind,video);
+ });
+ video.addEventListener('pause',()=>{
+  ps.wantPlay=false;
+  stopPlayerRaf(ps);
+  c.play.textContent='Reproducir';
+  processFrame(kind,video);
+ });
+ video.addEventListener('ended',()=>{
+  ps.wantPlay=false;
+  stopPlayerRaf(ps);
+  c.play.textContent='Reproducir';
+  processFrame(kind,video);
+  setTimeout(()=>analyzeMovement(kind,{autoSave:true}),250);
+ });
+ video.addEventListener('timeupdate',()=>c.time.textContent=fmtTime(video.currentTime));
+ video.addEventListener('seeked',()=>processFrame(kind,video));
+ c.speed.addEventListener('change',()=>video.playbackRate=Number(c.speed.value));
+ c.back.addEventListener('click',()=>{setVideoPlayback(c,kind,false);video.currentTime=Math.max(0,video.currentTime-1/(Number(video.dataset.fps)||30))});
+ c.next.addEventListener('click',()=>{setVideoPlayback(c,kind,false);video.currentTime=Math.min(video.duration,video.currentTime+1/(Number(video.dataset.fps)||30))});
+ c.capture.addEventListener('click',()=>capture(kind,video));
+}
+function renderInlineCaptureResult(c,kind,seconds,a){
+ if(!c.instant||!a)return;
+ c.instant.classList.remove('hidden');
+ const resNote=a.hasPixelScale?`${a.frameW}×${a.frameH} px`:'proporción relativa';
+ if(kind==='sag'){
+  const pxTxt=a.hasPixelScale?`${a.reachPx.toFixed(1)} px (`:'';
+  const pxEnd=a.hasPixelScale?')':'';
+  const dirTrunk=Math.abs(a.trunkChange)<1?'sin cambio relevante de inclinación':(a.trunkChange>0?'inclinación anterior del tronco':'inclinación posterior del tronco');
+  c.instant.innerHTML=`<strong>Instante registrado (${fmtTime(seconds)}) · Plano sagital</strong><br>
+  <strong>Datos obtenidos:</strong> Desplazamiento anterior de la mano: <strong>${pxTxt}${a.reachPct.toFixed(1)}%${pxEnd}</strong> de longitud corporal proyectada · Tronco: ${a.trunkStart.toFixed(1)}° → ${a.trunkEnd.toFixed(1)}° (Δ ${a.trunkChange>=0?'+':''}${a.trunkChange.toFixed(1)}°) · Desplazamiento segmentario hombro: ${a.hasPixelScale?a.shoulderShiftPx.toFixed(1)+' px / ':''}${a.shoulderShiftPct.toFixed(1)}% | pelvis: ${a.hasPixelScale?a.pelvisShiftPx.toFixed(1)+' px / ':''}${a.pelvisShiftPct.toFixed(1)}% · Base distal (tobillo): ${a.footPct.toFixed(2)}%.<br>
+  <strong>Interpretación:</strong> Se observa ${dirTrunk} (${Math.abs(a.trunkChange).toFixed(1)}°) con distribución segmentaria entre extremidad superior, hombro y pelvis. El desplazamiento registrado corresponde a puntos segmentarios 2D y no representa el desplazamiento del centro de masa.<br>
+  <strong>Observaciones:</strong> ${a.sampleCount} cuadro(s) analizados (${resNote}). Registro guardado; puedes continuar revisando el video o cambiar a <em>02 · Indicadores</em> / <em>03 · Registros</em> cuando estés listo.`;
+ }else{
+  const dirLat=Math.abs(a.trunkChange)<1?'tronco sin desviación lateral apreciable':(a.trunkChange>0?'inclinación lateral hacia la derecha de la imagen':'inclinación lateral hacia la izquierda de la imagen');
+  const pelvTxt=Number.isFinite(a.pelvicChange)?` · Línea pélvica: ${a.pelvicStart.toFixed(1)}° → ${a.pelvicEnd.toFixed(1)}° (Δ ${a.pelvicChange>=0?'+':''}${a.pelvicChange.toFixed(1)}°)`:' · Línea pélvica: puntos bilaterales insuficientes';
+  c.instant.innerHTML=`<strong>Instante registrado (${fmtTime(seconds)}) · Plano frontal</strong><br>
+  <strong>Datos obtenidos:</strong> Inclinación lateral del tronco: ${a.trunkStart.toFixed(1)}° → ${a.trunkEnd.toFixed(1)}° (Δ ${a.trunkChange>=0?'+':''}${a.trunkChange.toFixed(1)}°) · Línea de hombros: ${a.shoulderStart.toFixed(1)}° → ${a.shoulderEnd.toFixed(1)}° (Δ ${a.shoulderChange>=0?'+':''}${a.shoulderChange.toFixed(1)}°)${pelvTxt} · Asimetría vertical hombros: ${a.hasPixelScale?a.shoulderHeightDiffPx.toFixed(1)+' px / ':''}${a.shoulderHeightDiffPct.toFixed(1)}% · Base distal: ${a.footPct.toFixed(2)}%.<br>
+  <strong>Interpretación:</strong> Se registra ${dirLat} (${Math.abs(a.trunkChange).toFixed(1)}°) y variación de alineación biacromial (${a.higherShoulder}). En el plano frontal no se mide alcance anterior; los desplazamientos laterales reflejan ajustes segmentarios y no el centro de masa.<br>
+  <strong>Observaciones:</strong> ${a.sampleCount} cuadro(s) analizados (${resNote}). Registro guardado; puedes continuar revisando el video o cambiar a <em>02 · Indicadores</em> / <em>03 · Registros</em> cuando estés listo.`;
+ }
+}
+async function capture(kind,video){
+ const c=video.id.startsWith('single')?singleCfg[kind]:cfg[kind];
+ await setVideoPlayback(c,kind,false);
+ await processFrame(kind,video);
+ const m=state.latest[kind];
+ if(!m){alert('No hay suficientes puntos visibles para registrar este instante.');return}
+ recordSample(kind,video.currentTime,m);
+ const a=analyzeMovement(kind,{autoSave:false,fallbackCurrent:m,atTime:video.currentTime});
+ const entry={
+  id:Date.now()+Math.random(),
+  name:$('participant').value.trim()||'Sin identificar',
+  trial:$('trial').value.trim(),
+  notes:$('notes').value.trim(),
+  plane:kind==='sag'?'Sagital':'Frontal',
+  seconds:Number(video.currentTime.toFixed(3)),
+  measurements:{...m},
+  analysis:a?{...a}:null,
+  createdAt:new Date().toISOString()
+ };
+ state.records.push(entry);
+ persistRecords();
+ renderRecords();
+ if(a){
+  c.status.textContent='Instante registrado · '+fmtTime(entry.seconds);
+  renderInlineCaptureResult(c,kind,entry.seconds,a);
+ }else{
+  c.status.textContent='Captura guardada · '+fmtTime(entry.seconds);
+ }
+}
+function median(values){if(!values.length)return 0;const a=[...values].sort((x,y)=>x-y),m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2}
+function analyzeMovement(kind,opts={}){
+ const{autoSave=true,fallbackCurrent=null,atTime=null}=opts;
+ let s=[...state.samples[kind]];
+ if(!s.length&&fallbackCurrent){
+  s=[{time:Number.isFinite(atTime)?atTime:0,...fallbackCurrent}];
+ }
+ if(!s.length){
+  $(kind+'Metrics').innerHTML='<div class="note warning">No se detectaron suficientes cuadros con el cuerpo visible. Revisa el encuadre y vuelve a intentarlo.</div>';
+  return null;
+ }
+ const initial=s.filter(p=>p.time<=s[0].time+.45);
+ const baseSet=initial.length?initial:[s[0]];
+ const start={
+  ...s[0],
+  wristX:median(baseSet.map(p=>p.wristX)),
+  wristY:median(baseSet.map(p=>p.wristY)),
+  shoulderX:median(baseSet.map(p=>p.shoulderX)),
+  shoulderY:median(baseSet.map(p=>p.shoulderY)),
+  hipX:median(baseSet.map(p=>p.hipX)),
+  hipY:median(baseSet.map(p=>p.hipY)),
+  trunkAngle:median(baseSet.map(p=>p.trunkAngle)),
+  armElevation:median(baseSet.map(p=>p.armElevation||0)),
+  elbowAngle:baseSet.some(p=>Number.isFinite(p.elbowAngle))?median(baseSet.filter(p=>Number.isFinite(p.elbowAngle)).map(p=>p.elbowAngle)):null,
+  shoulderTilt:median(baseSet.map(p=>p.shoulderTilt||0)),
+  pelvicTilt:baseSet.some(p=>Number.isFinite(p.pelvicTilt))?median(baseSet.filter(p=>Number.isFinite(p.pelvicTilt)).map(p=>p.pelvicTilt)):null,
+  shoulderHeightDiffPx:median(baseSet.map(p=>p.shoulderHeightDiffPx||0)),
+  pelvicHeightDiffPx:baseSet.some(p=>Number.isFinite(p.pelvicHeightDiffPx))?median(baseSet.filter(p=>Number.isFinite(p.pelvicHeightDiffPx)).map(p=>p.pelvicHeightDiffPx)):null,
+  ankleX:median(baseSet.map(p=>p.ankleX)),
+  ankleY:median(baseSet.map(p=>p.ankleY)),
+  projectedBodyLength:median(baseSet.map(p=>p.projectedBodyLength||p.bodyHeight||1))
+ };
+ const refLen=Math.max(1,start.projectedBodyLength);
+ const hasPixelScale=!!start.hasPixelScale;
+ const frameW=start.frameW||1,frameH=start.frameH||1;
+
+ if(kind==='sag'){
+  const lastSample=s[s.length-1];
+  const facingSign=Math.sign((lastSample.wristX-lastSample.shoulderX)||(lastSample.wristX-start.wristX)||1)||1;
+  const maxReach=s.reduce((best,p)=>{
+   const dBest=(best.wristX-start.wristX)*facingSign;
+   const dCurr=(p.wristX-start.wristX)*facingSign;
+   return dCurr>=dBest?p:best;
+  },s[0]);
+  const refEnd=(fallbackCurrent&&s.length===1)?{time:Number.isFinite(atTime)?atTime:s[0].time,...fallbackCurrent}:maxReach;
+  const duration=Math.max(0,refEnd.time-start.time);
+  const rawForwardPx=(refEnd.wristX-start.wristX)*facingSign;
+  const reachPx=rawForwardPx>=0?rawForwardPx:Math.abs(refEnd.wristX-start.wristX);
+  const reachPct=(reachPx/refLen)*100;
+  const trunkStartSigned=start.trunkAngle*facingSign;
+  const trunkEndSigned=(refEnd.trunkAngle??0)*facingSign;
+  const trunkStart=Math.abs(start.trunkAngle??0);
+  const trunkEnd=Math.abs(refEnd.trunkAngle??0);
+  const trunkChange=trunkEndSigned-trunkStartSigned;
+  const shoulderShiftPx=Math.abs(refEnd.shoulderX-start.shoulderX);
+  const shoulderShiftPct=(shoulderShiftPx/refLen)*100;
+  const pelvisShiftPx=Math.abs(refEnd.hipX-start.hipX);
+  const pelvisShiftPct=(pelvisShiftPx/refLen)*100;
+  const armStart=start.armElevation??0;
+  const armEnd=refEnd.armElevation??armStart;
+  const armChange=armEnd-armStart;
+  const elbowStart=start.elbowAngle;
+  const elbowEnd=Number.isFinite(refEnd.elbowAngle)?refEnd.elbowAngle:elbowStart;
+  const footShiftPx=Math.hypot(refEnd.ankleX-start.ankleX,refEnd.ankleY-start.ankleY);
+  const footPct=(footShiftPx/refLen)*100;
+  const meanSpeed=duration>.02?(reachPx/duration):null;
+  const abrupt=trajectoryAbruptness(s,'wristX');
+  const ankleDetectedCount=s.filter(p=>p.ankleDetected).length;
+  const a={
+   plane:'sag',hasPixelScale,frameW,frameH,facingSign,
+   duration,reachPx,reachPct,
+   trunkStart,trunkEnd,trunkChange,
+   shoulderShiftPx,shoulderShiftPct,
+   pelvisShiftPx,pelvisShiftPct,
+   armStart,armEnd,armChange,elbowStart,elbowEnd,
+   footShiftPx,footPct,
+   meanSpeed,abrupt,
+   ankleDetectedRatio:ankleDetectedCount/s.length,
+   sampleCount:s.length,initialTime:start.time,maxTime:refEnd.time
+  };
+  state.analysis.sag=a;
+  renderAnalysis('sag',a);
+  if(autoSave)saveAnalysisRecord('sag',a);
+  return a;
+ }else{
+  const maxExcursion=s.reduce((best,p)=>{
+   const scoreBest=Math.abs((best.trunkAngle??0)-(start.trunkAngle??0))+Math.abs((best.shoulderTilt??0)-(start.shoulderTilt??0))*.7;
+   const scoreCurr=Math.abs((p.trunkAngle??0)-(start.trunkAngle??0))+Math.abs((p.shoulderTilt??0)-(start.shoulderTilt??0))*.7;
+   return scoreCurr>=scoreBest?p:best;
+  },s[0]);
+  const refEnd=(fallbackCurrent&&s.length===1)?{time:Number.isFinite(atTime)?atTime:s[0].time,...fallbackCurrent}:maxExcursion;
+  const duration=Math.max(0,refEnd.time-start.time);
+  const trunkStart=start.trunkAngle??0;
+  const trunkEnd=refEnd.trunkAngle??0;
+  const trunkChange=trunkEnd-trunkStart;
+  const shoulderStart=start.shoulderTilt??0;
+  const shoulderEnd=refEnd.shoulderTilt??0;
+  const shoulderChange=shoulderEnd-shoulderStart;
+  const hasPelvic=Number.isFinite(start.pelvicTilt)&&Number.isFinite(refEnd.pelvicTilt);
+  const pelvicStart=hasPelvic?start.pelvicTilt:null;
+  const pelvicEnd=hasPelvic?refEnd.pelvicTilt:null;
+  const pelvicChange=hasPelvic?(pelvicEnd-pelvicStart):null;
+  const shoulderHeightDiffPx=refEnd.shoulderHeightDiffPx??0;
+  const shoulderHeightDiffPct=(shoulderHeightDiffPx/refLen)*100;
+  const higherShoulder=refEnd.higherShoulder||'nivelados';
+  const hasPelvicDiff=Number.isFinite(refEnd.pelvicHeightDiffPx);
+  const pelvicHeightDiffPx=hasPelvicDiff?refEnd.pelvicHeightDiffPx:null;
+  const pelvicHeightDiffPct=hasPelvicDiff?((pelvicHeightDiffPx/refLen)*100):null;
+  const lateralShoulderShiftPx=Math.abs(refEnd.shoulderX-start.shoulderX);
+  const lateralShoulderShiftPct=(lateralShoulderShiftPx/refLen)*100;
+  const lateralPelvisShiftPx=Math.abs(refEnd.hipX-start.hipX);
+  const lateralPelvisShiftPct=(lateralPelvisShiftPx/refLen)*100;
+  const footShiftPx=Math.hypot(refEnd.ankleX-start.ankleX,refEnd.ankleY-start.ankleY);
+  const footPct=(footShiftPx/refLen)*100;
+  const abrupt=trajectoryAbruptness(s,'shoulderX');
+  const bilateralHipsRatio=s.filter(p=>p.bilateralHips).length/s.length;
+  const bilateralAnklesRatio=s.filter(p=>p.bilateralAnkles).length/s.length;
+  const a={
+   plane:'front',hasPixelScale,frameW,frameH,
+   duration,
+   trunkStart,trunkEnd,trunkChange,
+   shoulderStart,shoulderEnd,shoulderChange,
+   hasPelvic,pelvicStart,pelvicEnd,pelvicChange,
+   shoulderHeightDiffPx,shoulderHeightDiffPct,higherShoulder,
+   hasPelvicDiff,pelvicHeightDiffPx,pelvicHeightDiffPct,
+   lateralShoulderShiftPx,lateralShoulderShiftPct,
+   lateralPelvisShiftPx,lateralPelvisShiftPct,
+   footShiftPx,footPct,
+   abrupt,bilateralHipsRatio,bilateralAnklesRatio,
+   sampleCount:s.length,initialTime:start.time,maxTime:refEnd.time
+  };
+  state.analysis.front=a;
+  renderAnalysis('front',a);
+  if(autoSave)saveAnalysisRecord('front',a);
+  return a;
+ }
+}
+function trajectoryAbruptness(s,coordKey='wristX'){
+ const speeds=[];
+ for(let i=1;i<s.length;i++){
+  const dt=s[i].time-s[i-1].time;
+  if(dt<=0)continue;
+  speeds.push(Math.abs((s[i][coordKey]??0)-(s[i-1][coordKey]??0))/dt);
+ }
+ if(speeds.length<3)return null;
+ const mean=speeds.reduce((a,b)=>a+b,0)/speeds.length;
+ return Math.sqrt(speeds.reduce((a,b)=>a+(b-mean)**2,0)/speeds.length);
+}
+function previousAnalysis(kind){
+ const name=$('participant').value.trim()||'Sin identificar';
+ return [...state.records].reverse().find(r=>r.name.toLowerCase()===name.toLowerCase()&&r.plane===(kind==='sag'?'Sagital':'Frontal')&&r.analysis);
+}
+function deltaText(current,previous,unit='%'){
+ if(!Number.isFinite(previous))return'Primera evaluación registrada para esta persona.';
+ const d=current-previous,sign=d>0?'+':'';
+ return `Cambio respecto a la sesión anterior: ${sign}${d.toFixed(2)} ${unit}.`;
+}
+function metric(title,value,unit,detail,interpretation='',comparison=''){
+ return `<div class="metric"><div class="name">${title}</div><div class="value">${value}<span class="unit"> ${unit}</span></div><div class="desc"><strong>Dato obtenido:</strong> ${detail}</div>${interpretation?`<div class="desc"><strong>Interpretación:</strong> ${interpretation}</div>`:''}${comparison?`<div class="comparison">${comparison}</div>`:''}</div>`;
+}
+function renderAnalysis(kind,a){
+ const el=kind==='sag'?$('sagMetrics'):$('frontMetrics'),prev=previousAnalysis(kind)?.analysis;
+ const pxUnit=a.hasPixelScale?'px':'u. rel.';
+ if(kind==='sag'){
+  const reachSub=a.hasPixelScale?`${a.reachPx.toFixed(1)} px de desplazamiento horizontal anterior de la muñeca`:'Desplazamiento anterior relativo de la muñeca';
+  const reachInterp='Mide el recorrido horizontal de la extremidad superior en el plano lateral; constituye un desplazamiento segmentario y no equivale directamente al desplazamiento del centro de masa.';
+  let html=metric('Desplazamiento anterior de la mano',a.reachPct.toFixed(1),'% long. corporal proy.',reachSub,reachInterp,deltaText(a.reachPct,prev?.reachPct,'%'));
+
+  const trunkDir=Math.abs(a.trunkChange)<1?'sin variación angular relevante':(a.trunkChange>0?'inclinación anterior del tronco (en dirección al alcance)':'inclinación posterior del tronco');
+  const trunkInterp=`Cambio angular de ${a.trunkChange>=0?'+':''}${a.trunkChange.toFixed(1)}° (${trunkDir}). Describe la estrategia angular del tronco sin asumir que una mayor inclinación implique mejor equilibrio.`;
+  html+=metric('Inclinación anteroposterior del tronco',a.trunkEnd.toFixed(1),'°',`Inicio: ${a.trunkStart.toFixed(1)}° · Máximo alcance: ${a.trunkEnd.toFixed(1)}°`,trunkInterp,prev&&Number.isFinite(prev.trunkChange)?`Cambio de tronco en sesión anterior: ${prev.trunkChange>=0?'+':''}${prev.trunkChange.toFixed(1)}°`:'Comparación entre postura inicial y máximo desplazamiento.');
+
+  const segVal=a.hasPixelScale?`${a.shoulderShiftPx.toFixed(0)} / ${a.pelvisShiftPx.toFixed(0)}`:`${a.shoulderShiftPct.toFixed(1)} / ${a.pelvisShiftPct.toFixed(1)}`;
+  const segUnit=a.hasPixelScale?'px (Hombro / Pelvis)':'% ref. (Hombro / Pelvis)';
+  const segRatio=a.shoulderShiftPct>a.pelvisShiftPct*1.35?'predomina el avance del hombro sobre la pelvis (mayor contribución de inclinación del tronco)':(a.pelvisShiftPct>1?'participación conjunta de desplazamiento pélvico y de hombro':'mínimo desplazamiento lineal de tronco y pelvis');
+  html+=metric('Participación segmentaria · Hombro y pelvis',segVal,segUnit,`Hombro: ${a.shoulderShiftPct.toFixed(1)}% · Pelvis (cadera): ${a.pelvisShiftPct.toFixed(1)}% de longitud corporal proyectada`,`Se observa ${segRatio}. Indicador segmentario indirecto; no mide el centro de masa.`);
+
+  const elbowNote=Number.isFinite(a.elbowStart)&&Number.isFinite(a.elbowEnd)?` · Ángulo de codo: ${a.elbowStart.toFixed(0)}° → ${a.elbowEnd.toFixed(0)}°`:'';
+  html+=metric('Ángulo articular · Miembro superior',a.armEnd.toFixed(1),'°',`Elevación hombro–muñeca respecto a la vertical: ${a.armStart.toFixed(1)}° → ${a.armEnd.toFixed(1)}°${elbowNote}`,'Describe la orientación y participación angular de la extremidad superior durante la proyección anterior.');
+
+  const speedTxt=Number.isFinite(a.meanSpeed)?`Velocidad media: ${a.meanSpeed.toFixed(1)} ${pxUnit}/s`:'Velocidad media no disponible (intervalo muy breve)';
+  const varTxt=Number.isFinite(a.abrupt)?`Variabilidad de velocidad: ${a.abrupt.toFixed(1)} ${pxUnit}/s`:'Variabilidad de velocidad: muestras insuficientes';
+  html+=metric('Tiempo de ejecución y velocidad',a.duration.toFixed(2),'s',`${speedTxt} · ${varTxt}`,'Describe la duración y continuidad del recorrido de la muñeca en píxeles por segundo, sin asumir que mayor rapidez o rectitud implique mejor control postural.',deltaText(a.duration,prev?.duration,'s'));
+
+  const footDetail=a.hasPixelScale?`${a.footShiftPx.toFixed(1)} px (${a.footPct.toFixed(2)}% de longitud corporal proyectada)`:`${a.footPct.toFixed(2)}% de longitud corporal proyectada`;
+  html+=metric('Referencia distal (tobillo)',a.footPct.toFixed(2),'% long. corporal proy.',footDetail,'Indica posibles ajustes posturales en la base distal; el video 2D no confirma por sí solo pérdida de contacto con el suelo.',deltaText(a.footPct,prev?.footPct,'%'));
+
+  const ankleObs=a.ankleDetectedRatio>=.7?'tobillo detectado directamente en la mayoría de cuadros':'tobillo estimado parcialmente por oclusión distal';
+  html+=`<div class="note"><strong>Observaciones y calidad de detección (Plano sagital):</strong> ${a.sampleCount} cuadros válidos analizados (${a.hasPixelScale?a.frameW+'×'+a.frameH+' px':'escala relativa'}; ${ankleObs}). Las distancias en píxeles y porcentajes están normalizadas por la longitud corporal proyectada (hombro–tobillo en 2D), no por estatura real ni calibración métrica.</div>`;
+  el.innerHTML=html;
+ }else{
+  const latDir=Math.abs(a.trunkChange)<1?'sin desviación lateral apreciable':(a.trunkChange>0?'inclinación lateral hacia la derecha de la imagen':'inclinación lateral hacia la izquierda de la imagen');
+  let html=metric('Inclinación lateral del tronco',a.trunkEnd.toFixed(1),'°',`Inicio: ${a.trunkStart.toFixed(1)}° · Máxima excursión: ${a.trunkEnd.toFixed(1)}° (Δ ${a.trunkChange>=0?'+':''}${a.trunkChange.toFixed(1)}°)`, `Se observa ${latDir}. Indica la orientación frontal del segmento tronco sin asignar juicio normativo de equilibrio.`,prev&&Number.isFinite(prev.trunkChange)?`Cambio lateral anterior: ${prev.trunkChange>=0?'+':''}${prev.trunkChange.toFixed(1)}°`:'Comparación entre postura inicial y máxima excursión frontal.');
+
+  html+=metric('Alineación corporal · Línea de hombros',a.shoulderEnd.toFixed(1),'°',`Inicio: ${a.shoulderStart.toFixed(1)}° · Máxima excursión: ${a.shoulderEnd.toFixed(1)}° (Δ ${a.shoulderChange>=0?'+':''}${a.shoulderChange.toFixed(1)}°)`,'Mide la inclinación de la línea biacromial respecto a la horizontal para identificar inclinaciones o compensaciones del cinturón escapular.',prev&&Number.isFinite(prev.shoulderChange)?`Cambio hombros anterior: ${prev.shoulderChange>=0?'+':''}${prev.shoulderChange.toFixed(1)}°`:'Comparación bilateral de hombros en vista anterior.');
+
+  if(a.hasPelvic){
+   html+=metric('Alineación corporal · Línea pélvica',a.pelvicEnd.toFixed(1),'°',`Inicio: ${a.pelvicStart.toFixed(1)}° · Máxima excursión: ${a.pelvicEnd.toFixed(1)}° (Δ ${a.pelvicChange>=0?'+':''}${a.pelvicChange.toFixed(1)}°)`,'Evalúa la inclinación entre ambas crestas/caderas detectadas para observar compensaciones pélvicas en el plano frontal.');
+  }else{
+   html+=metric('Alineación corporal · Línea pélvica','—','°','Puntos bilaterales de cadera con visibilidad insuficiente','Se omite el cálculo angular pélvico al no contar con ambos puntos anatómicos simultáneamente.');
+  }
+
+  const shDiffDetail=a.hasPixelScale?`${a.shoulderHeightDiffPx.toFixed(1)} px (${a.shoulderHeightDiffPct.toFixed(1)}% long. corporal proy.)`:`${a.shoulderHeightDiffPct.toFixed(1)}% long. corporal proy.`;
+  const pelvAsymTxt=a.hasPelvicDiff?` · Diferencia vertical caderas: ${a.hasPixelScale?a.pelvicHeightDiffPx.toFixed(1)+' px / ':''}${a.pelvicHeightDiffPct.toFixed(1)}%`:'';
+  html+=metric('Asimetría bilateral · Diferencia vertical',a.shoulderHeightDiffPct.toFixed(1),'% long. corporal proy.',`Hombros: ${shDiffDetail}${pelvAsymTxt}`,`Comparación bilateral válida: ${a.higherShoulder}. Refleja asimetría posicional proyectada en la imagen.`);
+
+  const latSegVal=a.hasPixelScale?`${a.lateralShoulderShiftPx.toFixed(0)} / ${a.lateralPelvisShiftPx.toFixed(0)}`:`${a.lateralShoulderShiftPct.toFixed(1)} / ${a.lateralPelvisShiftPct.toFixed(1)}`;
+  const latSegUnit=a.hasPixelScale?'px (Hombros / Pelvis)':'% ref. (Hombros / Pelvis)';
+  html+=metric('Desplazamiento mediolateral segmentario',latSegVal,latSegUnit,`Hombros: ${a.lateralShoulderShiftPct.toFixed(1)}% · Pelvis: ${a.lateralPelvisShiftPct.toFixed(1)}% de longitud corporal proyectada`,'Describe el desplazamiento lateral de hombros y pelvis como indicador indirecto de estrategia postural; no equivale al centro de masa.');
+
+  const footDetail=a.hasPixelScale?`${a.footShiftPx.toFixed(1)} px (${a.footPct.toFixed(2)}% long. corporal proy.)`:`${a.footPct.toFixed(2)}% long. corporal proy.`;
+  const trajTxt=Number.isFinite(a.abrupt)?` · Variabilidad lateral: ${a.abrupt.toFixed(1)} ${pxUnit}/s`:'';
+  html+=metric('Base distal y continuidad lateral',a.footPct.toFixed(2),'% long. corporal proy.',`Desplazamiento tobillos: ${footDetail} · Tiempo: ${a.duration.toFixed(2)} s${trajTxt}`,'Observa posibles ajustes laterales de los pies sin afirmar pérdida de apoyo plantar.',deltaText(a.footPct,prev?.footPct,'%'));
+
+  const hipVisNote=a.bilateralHipsRatio>=.7?'caderas bilaterales detectadas en la mayoría de cuadros':'caderas con visibilidad parcial en parte del registro';
+  html+=`<div class="note"><strong>Observaciones y calidad de detección (Plano frontal):</strong> ${a.sampleCount} cuadros válidos analizados (${a.hasPixelScale?a.frameW+'×'+a.frameH+' px':'escala relativa'}; ${hipVisNote}). En este plano no se evalúa alcance anterior; las mediciones describen alineación, inclinación lateral y simetría bilateral en 2D.</div>`;
+  el.innerHTML=html;
+ }
+}
+function saveAnalysisRecord(kind,a){
+ const name=$('participant').value.trim()||'Sin identificar',plane=kind==='sag'?'Sagital':'Frontal';
+ const existing=state.records.find(r=>r.autoKey===`${name}|${plane}|${$('trial').value.trim()}`);
+ const entry={id:existing?.id||Date.now()+Math.random(),autoKey:`${name}|${plane}|${$('trial').value.trim()}`,name,trial:$('trial').value.trim(),notes:$('notes').value.trim(),plane,seconds:a.duration,analysis:{...a},createdAt:new Date().toISOString()};
+ if(existing){const i=state.records.indexOf(existing);state.records[i]=entry}else state.records.push(entry);
+ persistRecords();renderRecords();
+}
+function persistRecords(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state.records))}catch(e){console.warn('No se pudieron guardar los registros localmente',e)}}
+function renderRecords(){
+ const body=$('recordsTable').querySelector('tbody');
+ if(!state.records.length){body.innerHTML='<tr><td colspan="8" class="empty">Todavía no hay registros.</td></tr>';return}
+ body.innerHTML=state.records.map(r=>{
+  const a=r.analysis||{};
+  const isSag=r.plane==='Sagital';
+  const mainMetric=isSag
+   ?(Number.isFinite(a.reachPct)?`${a.reachPct.toFixed(1)}%`:'—')
+   :(Number.isFinite(a.lateralShoulderShiftPct)?`${a.lateralShoulderShiftPct.toFixed(1)}% lat.`:'—');
+  const trunkTxt=Number.isFinite(a.trunkChange)?`${a.trunkChange>=0?'+':''}${a.trunkChange.toFixed(1)}°`:'—';
+  const shoulderTxt=(!isSag&&Number.isFinite(a.shoulderChange))?`${a.shoulderChange>=0?'+':''}${a.shoulderChange.toFixed(1)}°`:'—';
+  const footTxt=Number.isFinite(a.footPct)?`${a.footPct.toFixed(2)}%`:'—';
+  return `<tr><td>${esc(r.name)}</td><td>${esc(r.trial||'—')}</td><td>${esc(r.plane)}</td><td>${mainMetric}</td><td>${trunkTxt}</td><td>${shoulderTxt}</td><td>${footTxt}</td><td>${new Date(r.createdAt).toLocaleString('es-CL')}</td></tr>`;
+ }).join('');
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportCSV(){
+ if(!state.records.length){alert('No hay registros para exportar.');return}
+ const headers=['Participante','Intento','Plano','Resolucion (px)','Desplazamiento anterior mano (% long. corporal proy.)','Desplazamiento anterior mano (px)','Desplazamiento hombro (% ref.)','Desplazamiento pelvis (% ref.)','Tiempo fase (s)','Velocidad media (px/s)','Tronco inicial (grados)','Tronco final (grados)','Cambio tronco (grados)','Hombros inicial (grados)','Hombros final (grados)','Cambio hombros (grados)','Pelvis cambio frontal (grados)','Asimetria vertical hombros (% ref.)','Desplazamiento lateral hombros (% ref.)','Base distal tobillos (% ref.)','Variabilidad velocidad (px/s)','Fecha'];
+ const rows=state.records.map(r=>{
+  const a=r.analysis||{};
+  const isSag=r.plane==='Sagital';
+  const res=a.hasPixelScale?`${a.frameW}x${a.frameH}`:'relativa';
+  return[
+   r.name,r.trial,r.plane,res,
+   isSag?(a.reachPct??''):'',
+   isSag?(a.reachPx??''):'',
+   isSag?(a.shoulderShiftPct??''):'',
+   isSag?(a.pelvisShiftPct??''):'',
+   a.duration??'',
+   isSag?(a.meanSpeed??''):'',
+   a.trunkStart??'',a.trunkEnd??'',a.trunkChange??'',
+   !isSag?(a.shoulderStart??''):'',
+   !isSag?(a.shoulderEnd??''):'',
+   !isSag?(a.shoulderChange??''):'',
+   !isSag?(a.pelvicChange??''):'',
+   !isSag?(a.shoulderHeightDiffPct??''):'',
+   !isSag?(a.lateralShoulderShiftPct??''):'',
+   a.footPct??'',a.abrupt??'',r.createdAt
+  ];
+ });
+ const csv=[headers,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');download('biokinetic_lab_alcance_funcional.csv','\ufeff'+csv,'text/csv;charset=utf-8');
+}
+function exportJSON(){if(!state.records.length){alert('No hay registros para exportar.');return}download('biokinetic_lab_alcance_funcional.json',JSON.stringify({application:'BioKinetic Lab',assessment:'Functional Reach Test',method:'MediaPipe Pose · estimaciones geométricas 2D en píxeles normalizadas por longitud corporal proyectada',records:state.records},null,2),'application/json')}
+$('exportCsv').addEventListener('click',exportCSV);$('exportJson').addEventListener('click',exportJSON);$('printReport').addEventListener('click',()=>window.print());
+$('clearRecords').addEventListener('click',()=>{if(confirm('¿Borrar todos los registros guardados en este navegador?')){state.records=[];persistRecords();renderRecords()}});
+$('importJson').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.records))throw new Error();state.records=d.records;persistRecords();renderRecords();$('importStatus').textContent=d.records.length+' registros cargados'}catch(err){$('importStatus').textContent='Archivo JSON no válido'}});
+function loadPeer(){return new Promise((resolve,reject)=>{if(window.Peer){resolve();return}const s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';s.onload=()=>window.Peer?resolve():reject(new Error('No se pudo iniciar el servicio'));s.onerror=()=>reject(new Error('No se pudo cargar el servicio'));document.head.appendChild(s)})}
+function sendVideoToHost(){
+ if(state.role!=='joiner'||!state.connection?.open||!state.streams.local||!state.peer)return;
+ if(state.mediaCall){try{state.mediaCall.close()}catch(e){}}
+ state.mediaCall=state.peer.call(state.connection.peer,state.streams.local);
+ state.connection.send({type:'PLANE_INFO',plane:$('cameraPlane').value});
+ $('connectionStatus').textContent='Conectado · transmitiendo video en vivo al dispositivo principal';
+}
+function setupConnection(conn,role){
+ state.connection=conn;state.role=role;applyRoleUI(role);
+ conn.on('open',()=>{
+  $('connectionStatus').textContent=role==='host'?'Segundo dispositivo conectado. Esperando su cámara en vivo…':'Conectado al dispositivo principal. Activa tu cámara para transmitir.';
+  $('startRecording').disabled=!state.streams.local||role!=='host';
+  if(role==='host'){
+   conn.send({type:'HOST_PLANE',plane:$('cameraPlane').value});
+  }else{
+   const sent=Date.now();conn.send({type:'PING',sent});
+   conn.send({type:'PLANE_INFO',plane:$('cameraPlane').value});
+   sendVideoToHost();
+  }
+ });
+ conn.on('data',data=>{
+  if(!data||typeof data!=='object')return;
+  if(data.type==='PING'&&role==='host')conn.send({type:'PONG',sent:data.sent,hostTime:Date.now()});
+  if(data.type==='PONG'&&role==='joiner'){state.clockOffset=data.hostTime-(data.sent+Date.now())/2;$('connectionStatus').textContent=state.streams.local?'Conectado · transmitiendo video en vivo':'Conectado · reloj coordinado (activa tu cámara)';}
+  if(data.type==='HOST_PLANE'&&role==='joiner'){
+   if($('cameraPlane').value===data.plane){
+    $('cameraPlane').value=data.plane==='sag'?'front':'sag';
+    if(state.streams.local)$('recordingStatus').textContent='Cámara activa · '+$('cameraPlane').selectedOptions[0].textContent;
+   }
+   conn.send({type:'PLANE_INFO',plane:$('cameraPlane').value});
+  }
+  if(data.type==='PLANE_INFO'&&role==='host'){state.remotePlane=data.plane;updateLiveLabels();}
+  if(data.type==='START_AT'&&role==='joiner'){const delay=Math.max(0,data.hostTime-(Date.now()+state.clockOffset));scheduleRecording(delay,false)}
+  if(data.type==='STOP'&&role==='joiner')stopLocalRecording();
+  if(data.type==='STATUS')$('connectionStatus').textContent=data.message;
+ });
+ conn.on('close',()=>{
+  $('connectionStatus').textContent='Conexión cerrada.';$('startRecording').disabled=true;
+  if(role==='host'){
+   state.streams.remote=null;$('remotePreview').srcObject=null;clearCanvas($('liveRemoteCanvas'));
+   $('remotePlaceholder').classList.remove('hidden');
+   $('remotePlaceholder').textContent='Segundo dispositivo desconectado.';
+  }
+ });
+ conn.on('error',e=>{$('connectionStatus').textContent='Error de conexión: '+e.message});
+}
+$('createSession').addEventListener('click',async()=>{
+ const area=$('sessionCodeArea');area.textContent='Creando sesión…';
+ try{
+  await loadPeer();if(state.peer)state.peer.destroy();
+  const code=String(Math.floor(100000+Math.random()*900000)),peer=new Peer('bklab-'+code,PEER_OPTS);state.peer=peer;state.role='host';state.remotePlane=null;
+  applyRoleUI('host');
+  peer.on('open',()=>{area.innerHTML='<div class="session-code">'+code+'</div><p class="sub">Comparte este código con el segundo dispositivo.</p>';$('connectionStatus').textContent='Esperando al segundo dispositivo…'});
+  peer.on('connection',conn=>{if(state.connection)state.connection.close();setupConnection(conn,'host')});
+  peer.on('call',call=>{
+   if(state.mediaCall){try{state.mediaCall.close()}catch(e){}}
+   state.mediaCall=call;
+   call.answer();
+   call.on('stream',remoteStream=>{
+    state.streams.remote=remoteStream;
+    const rv=$('remotePreview');rv.muted=true;rv.playsInline=true;rv.srcObject=remoteStream;rv.play().catch(()=>{});
+    $('remotePlaceholder').classList.add('hidden');
+    $('connectionStatus').textContent='Conectado · recibiendo video en vivo del segundo dispositivo';
+    $('startRecording').disabled=!state.streams.local;
+    updateLiveLabels();
+    ensureLiveVideosPlaying();
+    ensureLiveOverlayLoop();
+   });
+   call.on('close',()=>{
+    state.streams.remote=null;$('remotePreview').srcObject=null;clearCanvas($('liveRemoteCanvas'));
+    $('remotePlaceholder').classList.remove('hidden');
+    $('remotePlaceholder').textContent='Transmisión de video detenida.';
+   });
+  });
+  peer.on('error',e=>{area.textContent='No se pudo crear la sesión: '+e.message});
+ }catch(e){area.textContent='No se pudo crear la sesión: '+e.message}
+});
+$('joinSession').addEventListener('click',async()=>{
+ const code=$('joinCode').value.trim();if(!/^\d{6}$/.test(code)){$('connectionStatus').textContent='Ingresa un código válido de 6 dígitos.';return}
+ try{
+  await loadPeer();if(state.peer)state.peer.destroy();const peer=new Peer(PEER_OPTS);state.peer=peer;state.role='joiner';
+  applyRoleUI('joiner');
+  peer.on('open',()=>{const conn=peer.connect('bklab-'+code,{reliable:true});setupConnection(conn,'joiner')});
+  peer.on('error',e=>$('connectionStatus').textContent='No se pudo conectar: '+e.message);
+ }catch(e){$('connectionStatus').textContent='No se pudo conectar: '+e.message}
+});
+$('cameraPlane').addEventListener('change',()=>{
+ updateLiveLabels();
+ if(state.connection?.open){
+  if(state.role==='host')state.connection.send({type:'HOST_PLANE',plane:$('cameraPlane').value});
+  if(state.role==='joiner')state.connection.send({type:'PLANE_INFO',plane:$('cameraPlane').value});
+ }
+});
+async function openCamera(){
+ if(!navigator.mediaDevices?.getUserMedia)throw new Error('Activa la página mediante HTTPS para utilizar la cámara.');
+ if(state.streams.local)state.streams.local.getTracks().forEach(t=>t.stop());
+ clearCanvas($('liveLocalCanvas'));
+ const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:$('cameraFacing').value},audio:false});
+ state.streams.local=stream;
+ const lv=$('livePreview');lv.muted=true;lv.playsInline=true;lv.srcObject=stream;
+ await lv.play().catch(()=>{});
+ $('localPlaceholder').classList.add('hidden');
+ $('recordingStatus').textContent='Cámara activa · '+$('cameraPlane').selectedOptions[0].textContent;
+ $('startRecording').disabled=!(state.connection?.open&&state.role==='host');
+ if(state.role==='joiner'&&state.connection?.open)sendVideoToHost();
+ ensureLiveOverlayLoop();
+}
+$('startCamera').addEventListener('click',async()=>{
+ try{await openCamera()}
+ catch(e){$('recordingStatus').textContent='No se pudo activar la cámara: '+e.message}
+});
+$('cameraFacing').addEventListener('change',async()=>{
+ if(state.streams.local){
+  try{await openCamera()}
+  catch(e){$('recordingStatus').textContent='No se pudo cambiar la cámara: '+e.message}
+ }
+});
+function pickSupportedMime(){
+ if(!window.MediaRecorder)return null;
+ return['video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+}
+function createRecorder(){
+ const stream=state.streams.local;if(!stream)return false;
+ const mime=pickSupportedMime();
+ if(mime===null){$('recordingStatus').textContent='Este navegador no admite grabación.';return false}
+ state.recordedChunks=[];
+ state.recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
+ state.recorder.ondataavailable=e=>{if(e.data?.size)state.recordedChunks.push(e.data)};
+ state.recorder.onstop=()=>{
+  const actualMime=state.recorder.mimeType||mime||'video/webm';
+  const ext=actualMime.includes('mp4')?'mp4':'webm';
+  const blob=new Blob(state.recordedChunks,{type:actualMime});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='biokinetic_'+$('cameraPlane').value+'_'+Date.now()+'.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  if(state.role!=='host')$('recordingStatus').textContent='Grabación guardada en este dispositivo. Los resultados se muestran en el dispositivo principal.';
+ };
+ return true;
+}
+function startRemoteCapture(){
+ state.remoteChunks=[];state.remoteSnapshots=[];
+ clearInterval(state.snapshotTimer);
+ const rStream=state.streams.remote;
+ if(!rStream)return;
+ try{
+  const mime=pickSupportedMime();
+  if(mime!==null){
+   state.remoteRecorder=mime?new MediaRecorder(rStream,{mimeType:mime}):new MediaRecorder(rStream);
+   state.remoteRecorder.ondataavailable=e=>{if(e.data?.size)state.remoteChunks.push(e.data)};
+   state.remoteRecorder.start(500);
+  }
+ }catch(e){state.remoteRecorder=null}
+ const snapCanvas=document.createElement('canvas');
+ const snapCtx=snapCanvas.getContext('2d');
+ state.snapshotTimer=setInterval(()=>{
+  const rv=$('remotePreview');
+  if(!state.liveRecording||!rv||rv.readyState<2||!rv.videoWidth)return;
+  const w=260,h=Math.max(2,Math.round(rv.videoHeight*(w/rv.videoWidth)));
+  snapCanvas.width=w;snapCanvas.height=h;
+  snapCtx.drawImage(rv,0,0,w,h);
+  state.remoteSnapshots.push({time:(performance.now()-state.liveStartMs)/1000,w,h,src:snapCanvas.toDataURL('image/jpeg',.65)});
+ },140);
+}
+function startLocalRecording(){
+ if(!createRecorder())return;
+ try{
+  state.recorder.start(500);
+  ensureLiveVideosPlaying();
+  if(state.role==='host'){
+   state.liveStartMs=performance.now();
+   state.liveRecording=true;
+   startRemoteCapture();
+   $('recordingStatus').textContent='Grabando ambos planos en vivo…';
+  }else{
+   clearCanvas($('liveLocalCanvas'));
+   $('recordingStatus').textContent='Grabando sincronizadamente · '+$('cameraPlane').selectedOptions[0].textContent;
+  }
+  $('stopRecording').disabled=false;$('startRecording').disabled=true;
+ }catch(e){$('recordingStatus').textContent='No se pudo iniciar la grabación.'}
+}
+function scheduleRecording(delay,sendSignal){
+ clearTimeout(state.timers.start);
+ state.timers.start=setTimeout(()=>startLocalRecording(),delay);
+ if(sendSignal&&state.connection?.open)state.connection.send({type:'START_AT',hostTime:Date.now()+delay});
+}
+$('startRecording').addEventListener('click',()=>{
+ if(state.role!=='host'||!state.connection?.open){$('recordingStatus').textContent='Primero conecta el segundo dispositivo mediante el código.';return}
+ if(!state.streams.local){$('recordingStatus').textContent='Activa la cámara antes de iniciar.';return}
+ if(!state.streams.remote){$('recordingStatus').textContent='Activa la cámara en el segundo dispositivo para recibir su video en vivo antes de grabar.';return}
+ $('recordingStatus').textContent='Preparando inicio sincronizado…';scheduleRecording(3000,true);
+});
+function seekOnce(video,t){
+ return new Promise(resolve=>{
+  const target=Math.max(0,Math.min(video.duration,t));
+  if(Math.abs(video.currentTime-target)<.005){resolve();return}
+  let done=false;
+  const finish=()=>{if(done)return;done=true;clearTimeout(tm);video.removeEventListener('seeked',finish);resolve()};
+  const tm=setTimeout(finish,1000);
+  video.addEventListener('seeked',finish,{once:true});
+  video.currentTime=target;
+ });
+}
+async function extractSamplesFromBlob(kind,blob,fallbackDuration){
+ const v=document.createElement('video');
+ v.muted=true;v.playsInline=true;v.preload='auto';
+ const url=URL.createObjectURL(blob);
+ v.src=url;
+ try{
+  await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=rej;setTimeout(rej,5000)});
+  if(!Number.isFinite(v.duration)||v.duration<=0){
+   v.currentTime=1e101;
+   await new Promise(r=>{v.addEventListener('timeupdate',r,{once:true});setTimeout(r,1500)});
+   v.currentTime=0;
+   await new Promise(r=>{v.addEventListener('seeked',r,{once:true});setTimeout(r,1500)});
+  }
+  const dur=(Number.isFinite(v.duration)&&v.duration>0)?v.duration:fallbackDuration;
+  const steps=Math.max(8,Math.min(75,Math.ceil(dur*10)));
+  const out=[];
+  for(let i=0;i<=steps;i++){
+   const t=(dur*i)/steps;
+   await seekOnce(v,t);
+   $('recordingStatus').textContent=`Analizando plano ${kind==='sag'?'sagital':'frontal'}… ${Math.round((i/steps)*100)} %`;
+   const res=await sendToPose(v);
+   const l=res?.poseLandmarks;
+   if(l){
+    const m=kind==='sag'?calcSag(l,v.videoWidth||1,v.videoHeight||1):calcFront(l,v.videoWidth||1,v.videoHeight||1);
+    if(m)out.push({time:t,...m});
+   }
+  }
+  return out;
+ }catch(e){
+  console.error(e);return[];
+ }finally{
+  URL.revokeObjectURL(url);
+ }
+}
+async function extractSamplesFromSnapshots(kind,snapshots){
+ const out=[];
+ const img=new Image();
+ for(let i=0;i<snapshots.length;i++){
+  img.src=snapshots[i].src;
+  await new Promise(r=>{img.onload=r;img.onerror=r});
+  $('recordingStatus').textContent=`Analizando plano ${kind==='sag'?'sagital':'frontal'}… ${Math.round(((i+1)/snapshots.length)*100)} %`;
+  const res=await sendToPose(img);
+  const l=res?.poseLandmarks;
+  if(l){
+   const sw=snapshots[i].w||img.naturalWidth||1,sh=snapshots[i].h||img.naturalHeight||1;
+   const m=kind==='sag'?calcSag(l,sw,sh):calcFront(l,sw,sh);
+   if(m)out.push({time:snapshots[i].time,...m});
+  }
+ }
+ return out;
+}
+async function processRecordedPlanes(localPlane,remotePlane,localBlob,remoteBlob,snapshots,elapsedSec){
+ if(!state.poseReady){
+  $('recordingStatus').textContent='Grabación guardada, pero el detector no está disponible.';
+  return;
+ }
+ state.analyzingLive=true;
+ try{
+  $('recordingStatus').textContent='Procesando indicadores de ambos planos…';
+  state.samples[localPlane]=await extractSamplesFromBlob(localPlane,localBlob,elapsedSec);
+  if(remoteBlob&&remoteBlob.size>1024){
+   state.samples[remotePlane]=await extractSamplesFromBlob(remotePlane,remoteBlob,elapsedSec);
+  }else if(snapshots.length){
+   state.samples[remotePlane]=await extractSamplesFromSnapshots(remotePlane,snapshots);
+  }else{
+   state.samples[remotePlane]=[];
+  }
+  analyzeMovement('sag');
+  analyzeMovement('front');
+  $('recordingStatus').textContent='Grabación guardada y resultados de ambos planos calculados.';
+  showTab('results');
+ }finally{
+  state.analyzingLive=false;
+ }
+}
+function stopLocalRecording(){
+ clearTimeout(state.timers.start);
+ clearInterval(state.snapshotTimer);
+ const wasHostLive=state.liveRecording&&state.role==='host';
+ const elapsedSec=Math.max(.5,(performance.now()-state.liveStartMs)/1000);
+ state.liveRecording=false;
+ const localPlane=$('cameraPlane').value;
+ const remotePlane=(state.remotePlane&&state.remotePlane!==localPlane)?state.remotePlane:(localPlane==='sag'?'front':'sag');
+ const snapshots=[...state.remoteSnapshots];
+ if(wasHostLive){
+  const waitStop=rec=>new Promise(resolve=>{
+   if(!rec||rec.state==='inactive'){resolve();return}
+   const prevStop=rec.onstop;
+   rec.onstop=ev=>{if(prevStop)prevStop(ev);resolve()};
+   rec.stop();
+  });
+  const localMime=state.recorder?.mimeType||'video/webm';
+  const remoteMime=state.remoteRecorder?.mimeType||'video/webm';
+  Promise.all([waitStop(state.recorder),waitStop(state.remoteRecorder)]).then(()=>{
+   const localBlob=new Blob(state.recordedChunks,{type:localMime});
+   const remoteBlob=state.remoteChunks.length?new Blob(state.remoteChunks,{type:remoteMime}):null;
+   processRecordedPlanes(localPlane,remotePlane,localBlob,remoteBlob,snapshots,elapsedSec);
+  });
+ }else if(state.recorder&&state.recorder.state!=='inactive'){
+  state.recorder.stop();
+ }
+ $('stopRecording').disabled=true;$('startRecording').disabled=!(state.role==='host'&&state.connection?.open&&state.streams.local);
+}
+$('stopRecording').addEventListener('click',()=>{if(state.role==='host'&&state.connection?.open)state.connection.send({type:'STOP'});stopLocalRecording()});
+setVideoSource(cfg.sag,'sag');setVideoSource(cfg.front,'front');setVideoSource(singleCfg.sag,'sag');setVideoSource(singleCfg.front,'front');
+renderRecords();initPose();
+window.addEventListener('beforeunload',()=>{
+ [...Object.values(cfg),...Object.values(singleCfg)].forEach(c=>{if(c.video.dataset.url)URL.revokeObjectURL(c.video.dataset.url)});
+ Object.values(state.streams).forEach(s=>s?.getTracks().forEach(t=>t.stop()));
+ if(state.mediaCall){try{state.mediaCall.close()}catch(e){}}
+ if(state.peer)state.peer.destroy();
+});
+</script>
+</body>
+</html>
